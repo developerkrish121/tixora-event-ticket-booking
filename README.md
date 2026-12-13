@@ -1,46 +1,358 @@
 # Tixora — Event Ticket Booking System
 
-## Live deployment
+Tixora is a full-stack event discovery and ticket booking application built as an npm-workspace monorepo. Customers can discover upcoming events, search and filter listings, book tickets, view their booking history, and cancel eligible bookings. Administrators can create and manage events, archive listings, and add seat capacity through role-protected workflows.
 
-| Component | URL |
+## Live application
+
+| Component | Link |
 | --- | --- |
-| **Live frontend** | [https://tixora-event-ticket-booking.vercel.app](https://tixora-event-ticket-booking.vercel.app) |
-| **Backend API base** | [https://tixora-api-jc1b.onrender.com/api](https://tixora-api-jc1b.onrender.com/api) |
-| **API health check** | [GET /api/health](https://tixora-api-jc1b.onrender.com/api/health) |
+| **Frontend** | [https://tixora-event-ticket-booking.vercel.app](https://tixora-event-ticket-booking.vercel.app) |
+| **Backend API** | [https://tixora-api-jc1b.onrender.com](https://tixora-api-jc1b.onrender.com) |
+| **API health** | [GET /api/health](https://tixora-api-jc1b.onrender.com/api/health) |
 | **Database readiness** | [GET /api/ready](https://tixora-api-jc1b.onrender.com/api/ready) |
-| **Source repository** | [GitHub — tixora-event-ticket-booking](https://github.com/developerkrish121/tixora-event-ticket-booking) |
+| **Source repository** | [GitHub](https://github.com/developerkrish121/tixora-event-ticket-booking) |
 
-Deployment dashboards:
+Project dashboards:
 
 - [Vercel frontend project](https://vercel.com/developerkrish121s-projects/tixora-event-ticket-booking)
 - [Render backend service](https://dashboard.render.com/web/srv-dcf79vbl550s7386tvd0)
 
-The frontend is deployed on Vercel and the Express API is deployed as a Render web service in Singapore. MongoDB Atlas provides the database. The API exposes separate liveness and database-readiness endpoints so the service and its database connection can be checked independently.
+The frontend is hosted on Vercel. The Express API is hosted as a Render web service in the Singapore region, and MongoDB Atlas provides persistence. The frontend and backend have separate deployment lifecycles: a client-only change deploys through Vercel, while an API change deploys through Render.
 
-Tixora is a full-stack event discovery and ticket booking assessment built as an npm-workspace monorepo. Customers can discover events, book and cancel eligible tickets, review booking history, and use a personalized dashboard. Administrators manage event details, availability, and archival through role-protected interfaces and APIs.
+The live frontend deployment includes the Featured Events dark-mode contrast correction from commit \`b6fe6c50c1b702d07670f41fdc26d4b0e41c7f58\`. The backend deployment remains on the previously verified API build. The newer cookie/session/CSRF/Redis security-hardening work described under [Release status](#release-status) is not part of the current public production deployment.
 
-## Key features
+## Features
 
-**Customers:** registration and login, responsive event discovery, combined search filters, event details, transactional ticket booking, booking history, cancellation, and a dashboard backed by real booking and event data.
+### Customer experience
 
-**Administrators:** explicit CLI provisioning plus role-protected event creation, updates, soft archival, and atomic seat additions.
+- Account registration and login.
+- Upcoming event discovery, event details, search, filters, and pagination.
+- Ticket booking with server-side availability checks.
+- Booking history and eligible booking cancellation.
+- Customer dashboard with booking and event information.
+- Responsive layouts and light, dark, and system theme preferences.
+- Featured event deck, FAQ, privacy choices, reduced-motion support, and accessible feedback states.
 
-**Security and reliability:** bcrypt password hashing, signed JWTs, persisted role checks, strict Zod validation, ownership enforcement, MongoDB transactions, conditional seat updates, rate limiting, Helmet, CORS restrictions, health/readiness probes, and controlled shutdown.
+### Administrator experience
 
-**Current experience:** system/light/dark themes with persistence, centralized semantic contrast tokens, readable form and feedback states, a cinematic event-discovery hero, privacy choices, debounced global event search, keyboard-aware mobile navigation, scroll progress and back-to-top controls, accessible cancellation and archive confirmations, FAQ content, copy-link feedback, reduced-motion support, and print styles. These enhancements reuse the existing event, authentication, booking, and administration flows.
+- Admin account provisioning through an explicit server-side command.
+- Role-protected event creation, editing, and soft archival.
+- Atomic seat-capacity additions.
+- Server-side authorization; the client does not grant administrative privileges.
 
-## Stack
+### Booking and data integrity
 
-| Layer               | Technology                                          | Purpose                                             |
-| ------------------- | --------------------------------------------------- | --------------------------------------------------- |
-| Client              | React, TypeScript, Vite, Tailwind CSS, React Router | Responsive routes and user workflows                |
-| API                 | Node.js, Express, TypeScript                        | HTTP API and application lifecycle                  |
-| Persistence         | MongoDB Atlas, Mongoose                             | Models, indexes, transactions, and atomic updates   |
-| Validation/security | Zod, bcrypt, JWT, Helmet, CORS, express-rate-limit  | Input, identity, authorization, and HTTP protection |
-| Testing             | Vitest, Supertest, React Testing Library, jsdom     | Server integration and frontend behavior tests      |
-| Quality             | ESLint, Prettier, strict TypeScript                 | Static verification and consistent formatting       |
+- MongoDB transactions for booking and cancellation.
+- Conditional seat updates to protect capacity under concurrent requests.
+- Booking-time price snapshots.
+- Ownership checks for booking history and cancellation.
+- Cancellation rejected after an event has started and repeated cancellation prevented.
 
-Detailed references:
+### Security controls in the currently deployed code
+
+- bcrypt password hashing.
+- Signed JWT authentication.
+- Persisted user lookup and server-side role checks on protected requests.
+- Zod request validation.
+- Exact configured frontend-origin CORS policy.
+- Helmet security headers.
+- JSON request-size limits and separate authentication/general API rate limits.
+- Centralized error handling and controlled server shutdown.
+- Public liveness and database-readiness endpoints.
+
+## Technology stack
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router | User interface and client-side routing |
+| Backend | Node.js, Express 5, TypeScript | REST API and application lifecycle |
+| Database | MongoDB Atlas, Mongoose | Persistence, indexes, and transactions |
+| Validation | Zod | Request and environment validation |
+| Authentication | bcrypt, JWT | Password hashing and signed credentials |
+| HTTP security | Helmet, CORS, express-rate-limit | Security headers, origin policy, and request limits |
+| Testing | Vitest, Supertest, React Testing Library, jsdom | Unit, integration, and component tests |
+| Code quality | TypeScript, ESLint, Prettier | Type safety and consistent code style |
+| Hosting | Vercel, Render | Frontend and API deployment |
+
+## Repository structure
+
+\`\`\`text
+.
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── api/          # Shared frontend API client
+│       ├── auth/         # Authentication context and route protection
+│       ├── components/   # Shared UI components
+│       ├── pages/        # Route-level pages
+│       ├── test/         # Frontend test setup
+│       └── types/        # Client-side types
+├── server/
+│   ├── src/
+│   │   ├── config/       # Environment and database configuration
+│   │   ├── controllers/  # Request orchestration
+│   │   ├── middleware/   # Authentication, validation, and errors
+│   │   ├── models/       # Mongoose models
+│   │   ├── routes/       # REST route definitions
+│   │   ├── services/     # Authentication and domain services
+│   │   └── validation/   # Zod schemas
+│   └── test/             # Backend tests
+├── docs/                 # Architecture, API, database, security, and test reports
+├── prompts/              # Assessment AI-usage export inventory
+├── screenshots/          # Curated historical screenshot evidence
+├── .env.example
+├── package.json
+└── package-lock.json
+\`\`\`
+
+## Getting started
+
+### Requirements
+
+- Node.js 22 or newer.
+- npm 10 or newer.
+- A MongoDB database named \`event_ticket_booking\`.
+- MongoDB deployment with transaction support (replica set or sharded cluster) for booking and cancellation flows.
+
+### Clone and install
+
+Run from PowerShell or another terminal:
+
+\`\`\`powershell
+git clone https://github.com/developerkrish121/tixora-event-ticket-booking.git
+cd tixora-event-ticket-booking
+npm ci
+\`\`\`
+
+### Configure the environment
+
+Copy the root example file:
+
+\`\`\`powershell
+Copy-Item .env.example .env
+\`\`\`
+
+Edit the root \`.env\` and replace the MongoDB URI and JWT secret with your own local values. Never commit \`.env\` or paste its contents into issues, logs, screenshots, or chat.
+
+Generate a random JWT secret with Node.js:
+
+\`\`\`powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"
+\`\`\`
+
+The root \`.env.example\` is the canonical list of variables used by the currently deployed code:
+
+| Variable | Purpose | Local guidance |
+| --- | --- | --- |
+| \`MONGODB_URI\` | MongoDB connection string | Required; use your own local/Atlas database URI |
+| \`JWT_SECRET\` | JWT signing secret | Required; use a unique random value of at least 32 characters |
+| \`JWT_EXPIRES_IN\` | JWT lifetime | Optional; defaults to \`1h\` |
+| \`PORT\` | Backend HTTP port | Optional; defaults to \`3000\` |
+| \`CORS_ORIGIN\` | Exact allowed browser origin | Optional locally; production requires the deployed frontend origin |
+| \`AUTH_RATE_LIMIT_WINDOW_MS\` | Authentication rate-limit window in milliseconds | Optional; defaults to \`900000\` |
+| \`AUTH_RATE_LIMIT_MAX\` | Login/registration limit per IP and window | Optional; defaults to \`20\` |
+| \`API_RATE_LIMIT_MAX\` | General API limit per IP and window | Optional; defaults to \`300\` |
+| \`TRUST_PROXY_HOPS\` | Number of trusted reverse-proxy hops | Optional; defaults to \`0\`; configure for the hosting topology |
+| \`VITE_API_URL\` | Frontend API base URL | Optional locally; defaults to \`http://localhost:3000/api\` |
+| \`ADMIN_NAME\` | Name used by the admin provisioning command | Only needed when provisioning an admin |
+| \`ADMIN_EMAIL\` | Email used by the admin provisioning command | Only needed when provisioning an admin |
+| \`ADMIN_PASSWORD\` | Password used by the admin provisioning command | Only needed when provisioning an admin; keep private |
+
+\`NODE_ENV\` is read by the server and defaults to \`development\`; set it to \`production\` in the Render service environment. Render also supplies the runtime \`PORT\`. Do not add secrets to variables with the \`VITE_\` prefix: Vite embeds frontend variables into browser assets.
+
+### Run locally
+
+Start both workspaces:
+
+\`\`\`powershell
+npm run dev
+\`\`\`
+
+Or start them separately:
+
+\`\`\`powershell
+npm run dev --workspace client
+npm run dev --workspace server
+\`\`\`
+
+Default local addresses:
+
+- Frontend: [http://localhost:5173](http://localhost:5173)
+- API health: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+- API readiness: [http://localhost:3000/api/ready](http://localhost:3000/api/ready)
+
+## Environment configuration by host
+
+### Vercel — frontend
+
+The Vercel project is connected to this GitHub repository with the project root set to \`client\` and the Vite framework preset.
+
+Set this frontend build variable in Vercel:
+
+| Variable | Production value |
+| --- | --- |
+| \`VITE_API_URL\` | \`https://tixora-api-jc1b.onrender.com/api\` |
+
+Vite environment variables are read at build time. Redeploy the frontend after changing \`VITE_API_URL\`.
+
+### Render — backend
+
+The Render web service uses the repository root so npm workspaces and the root lockfile are available.
+
+| Setting | Value |
+| --- | --- |
+| Service | \`tixora-api\` |
+| Runtime | Node.js |
+| Region | Singapore |
+| Branch | \`master\` |
+| Build command | \`npm ci --include=dev && npm run build -w server && npm prune --omit=dev\` |
+| Start command | \`npm run start -w server\` |
+
+Configure these private/runtime variables in Render:
+
+- \`MONGODB_URI\`: MongoDB Atlas connection URI.
+- \`JWT_SECRET\`: unique random signing secret (at least 32 characters).
+- \`NODE_ENV\`: \`production\`.
+- \`CORS_ORIGIN\`: \`https://tixora-event-ticket-booking.vercel.app\`.
+- \`JWT_EXPIRES_IN\`: token lifetime (currently \`1h\`).
+- \`TRUST_PROXY_HOPS\`: set to the value appropriate for the Render proxy topology (currently configured as \`1\`).
+- \`PORT\`: supplied by Render.
+
+The backend rate limiter in this public release uses process memory. Multiple API instances do not share counters; a distributed rate-limit store is a future production-hardening requirement.
+
+### MongoDB Atlas
+
+Create a database user with only the permissions required by the application (for example, \`readWrite\` on \`event_ticket_booking\`). Add the Render service's current outbound IP ranges to Atlas Network Access. Do not commit or publish the database URI or password.
+
+MongoDB transaction support is required for booking and cancellation. The \`/api/ready\` endpoint reports whether the API is connected to MongoDB; it is not a substitute for backup and restore planning.
+
+### Admin account provisioning
+
+There is no public admin-registration endpoint. Set \`ADMIN_NAME\`, \`ADMIN_EMAIL\`, and \`ADMIN_PASSWORD\` privately in the command environment or root \`.env\`, then run:
+
+\`\`\`powershell
+npm run provision:admin -w server
+\`\`\`
+
+The command creates an administrator account and refuses to overwrite an existing account. Do not place admin credentials in source code or commit them.
+
+## REST API
+
+All successful resource responses use JSON and include \`success: true\`. Error responses use a safe message and do not expose internal stack traces. Protected routes in the currently deployed release use:
+
+\`\`\`http
+Authorization: Bearer <JWT>
+\`\`\`
+
+### Health
+
+| Method | Route | Access | Behavior |
+| --- | --- | --- | --- |
+| GET | \`/api/health\` | Public | Process liveness |
+| GET | \`/api/ready\` | Public | Returns 200 when Mongoose is connected, otherwise 503 |
+
+### Authentication
+
+| Method | Route | Access | Behavior |
+| --- | --- | --- | --- |
+| POST | \`/api/auth/register\` | Public | Creates a customer account; client-supplied roles are rejected |
+| POST | \`/api/auth/login\` | Public | Verifies credentials and returns a safe user plus signed JWT |
+| GET | \`/api/auth/me\` | Bearer token | Returns the current persisted user |
+
+Registration requires a name, valid email, and password of 8–72 UTF-8 bytes. Duplicate email addresses return 409. Login uses a generic failure response for unknown email addresses and incorrect passwords. Password hashes are excluded from normal API responses.
+
+### Events
+
+| Method | Route | Access | Behavior |
+| --- | --- | --- | --- |
+| GET | \`/api/events\` | Public | Upcoming active events with pagination |
+| GET | \`/api/events/search\` | Public | Search and combined filters |
+| GET | \`/api/events/:id\` | Public | Active event details |
+| POST | \`/api/events\` | Admin | Create an event |
+| PUT | \`/api/events/:id\` | Admin | Update editable event fields |
+| DELETE | \`/api/events/:id\` | Admin | Soft-archive an event |
+| POST | \`/api/events/:id/add-seats\` | Admin | Atomically increase event capacity |
+
+Events contain a unique normalized event code, name, description, venue, category, date, price, total seats, and available seats. Supported categories are \`concert\`, \`conference\`, \`sports\`, \`theatre\`, and \`other\`.
+
+Listing and search default to page 1 and limit 10 (maximum 100). Search supports \`name\`, \`venue\`, \`category\`, \`startDate\`, \`endDate\`, \`minPrice\`, \`maxPrice\`, \`page\`, and \`limit\`. Filters use AND logic and exclude past or archived events. Search text is length-limited and regex metacharacters are escaped.
+
+Archiving uses a \`deletedAt\` timestamp instead of physically deleting the event. General event updates cannot reset seat counts; the add-seats endpoint increments total and available capacity without restoring seats that have already been booked.
+
+### Bookings
+
+| Method | Route | Access | Behavior |
+| --- | --- | --- | --- |
+| POST | \`/api/events/:id/book\` | Authenticated | Book a positive number of tickets |
+| GET | \`/api/bookings/me\` | Authenticated | List only the current user's bookings |
+| POST | \`/api/bookings/:id/cancel\` | Booking owner | Cancel an eligible booking and restore seats |
+
+Booking and cancellation use MongoDB transactions and conditional seat updates. The booking stores a price snapshot from booking time. Cancellation is rejected after the event starts, and a booking cannot be cancelled twice. Ownership checks prevent users from accessing another user's booking history or cancellation action.
+
+See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for request details, validation rules, and response behavior.
+
+## Testing and code quality
+
+Run the root workspace commands:
+
+\`\`\`powershell
+npm test
+npm run build
+npm run lint
+npm run typecheck
+npm run format:check
+npm audit --omit=dev
+git diff --check
+\`\`\`
+
+Backend integration tests use MongoDB Atlas for persistence and transaction coverage. They create unique test records and clean up only records created by the current test; they do not drop the database or clear shared collections. The backend tests also use Supertest and require permission to bind ephemeral loopback ports.
+
+### Recorded verification
+
+The original final-acceptance report records 66/66 frontend tests and 131/131 backend tests against Atlas, with production builds, TypeScript, ESLint, Prettier, and dependency audit passing. Those are recorded baseline results, not a claim that the full suite was rerun against every later public commit.
+
+The isolated production dark-mode correction passed its focused regression tests (3/3) before it was pushed. After the commit was pushed, Vercel reported the production deployment as \`READY\` for commit \`b6fe6c5\`.
+
+A fresh full-suite run should be performed on the exact checkout being evaluated rather than inferring new counts from historical reports.
+
+## UI and screenshots
+
+The interface supports light, dark, and system theme preferences. The Featured Events panel uses a semantic theme-aware surface, so text and controls remain readable in dark mode while the light appearance is preserved. The dark-mode correction is covered by focused theme regression tests and is included in the live Vercel frontend.
+
+The [screenshot index](screenshots/README.md) identifies curated historical screenshots for authentication, event discovery, event details, customer dashboard, bookings, and admin workflows. These are historical captures; they are not claimed as fresh browser evidence for the latest production release. Local-only diagnostics, synthetic-account captures, unverified references, and captures containing third-party photography are excluded from the public screenshot set.
+
+## Release status and known limitations
+
+This README describes the code currently present on the public \`master\` branch and the currently deployed application. Further security-hardening work is being developed separately and is **not yet included in this public release**.
+
+Known limitations in the currently deployed release:
+
+- The browser stores the signed JWT in \`localStorage\`; successful XSS could expose it.
+- There is no server-side token/session revocation list before JWT expiry.
+- Rate limiting uses process memory and does not coordinate across multiple API instances.
+- The API's Helmet CSP applies to API responses; it does not set the document CSP for the separately hosted Vercel frontend.
+- MongoDB transactions require transaction-capable Atlas infrastructure.
+- Shutdown behavior is tested programmatically; signal delivery differs between Windows development and production containers.
+- Event imagery uses category-based Unsplash assets because the event schema does not contain an event image field.
+- Comprehensive current browser QA across desktop, tablet, mobile, accessibility, console/network output, and full end-to-end workflows has not been recorded for the current release.
+- The Render free web service may spin down after inactivity, so its first request after an idle period can take longer.
+- Operational production readiness also requires monitoring, alerting, backup/restore procedures, and a review of deployment network and secret policies.
+
+### Security hardening in development — not yet released
+
+A separate local change set is being prepared for a future release. It includes HttpOnly cookie authentication, MongoDB-backed revocable sessions, CSRF protection, Redis-backed rate limiting, and Vercel frontend CSP configuration. These changes have been tested locally but have not been pushed to the public \`master\` branch or verified against the live Vercel/Render deployment. Do not treat them as active production controls until a release containing those changes is deployed and browser-verified.
+
+## Assessment transparency and AI usage
+
+AI assistants were used for planning, architecture discussion, implementation assistance, debugging, test design, security review, and documentation. The developer reviewed generated suggestions against the repository and used tests and static checks to verify changes. AI assistance did not replace review of authorization, database behavior, test results, security limitations, or deployment outcomes.
+
+The required complete, unedited AI conversation exports or official share links are not currently present in \`prompts/\`. The [prompts inventory](prompts/README.md) records this gap. Reconstructed or summarized transcripts are not represented as original exports; genuine exports must be added after review for credentials and personal information.
+
+The repository's initial submission history was organized into current-date commits and does not independently demonstrate the chronological RED/GREEN/REFACTOR sequence of development. No earlier TDD chronology is claimed based solely on those commits. The standalone original assessment brief is not included in the repository, so compliance beyond the requirements recorded in the project documentation cannot be independently confirmed.
+
+See [docs/ASSESSMENT_COMPLIANCE.md](docs/ASSESSMENT_COMPLIANCE.md) and [docs/FINAL_ACCEPTANCE_REPORT.md](docs/FINAL_ACCEPTANCE_REPORT.md) for assessment evidence and known submission gaps.
+
+## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [API reference](docs/API_REFERENCE.md)
@@ -53,208 +365,8 @@ Detailed references:
 - [Final acceptance report](docs/FINAL_ACCEPTANCE_REPORT.md)
 - [Submission checklist](docs/SUBMISSION_CHECKLIST.md)
 - [Final submission report](docs/FINAL_SUBMISSION_REPORT.md)
-
-## Security assessment
-
-The current application has been reviewed across 30 security categories. One low-severity unbounded-search issue was confirmed, fixed with strict input limits, and covered by an Atlas-backed regression test. No critical, high, or medium vulnerability was demonstrated. Review the security documents above for evidence, applicable and non-applicable categories, residual risks, and blocked browser checks. A clean assessment does not prove that the application is invulnerable.
-
-## Setup
-
-Requirements: Node.js 22+, npm 10+, and access to the `event_ticket_booking` MongoDB database.
-
-```bash
-npm install
-```
-
-Clone the public repository and install its workspace dependencies from the repository root:
-
-```powershell
-git clone https://github.com/developerkrish121/tixora-event-ticket-booking.git
-cd tixora-event-ticket-booking
-npm install
-```
-
-Copy `.env.example` to `.env`. Never commit real credentials.
-
-| Variable                    | Purpose                                                                 |
-| --------------------------- | ----------------------------------------------------------------------- |
-| `MONGODB_URI`               | MongoDB connection string (required)                                    |
-| `JWT_SECRET`                | Random JWT signing secret of at least 32 characters (required)          |
-| `JWT_EXPIRES_IN`            | Token duration such as `1h` (default `1h`)                              |
-| `PORT`                      | API port (default `3000`)                                               |
-| `CORS_ORIGIN`               | Exact browser origin; required when `NODE_ENV=production`               |
-| `AUTH_RATE_LIMIT_WINDOW_MS` | Rate-limit window in milliseconds (default `900000`)                    |
-| `AUTH_RATE_LIMIT_MAX`       | Registration/login attempts per IP and window (default `20`)            |
-| `API_RATE_LIMIT_MAX`        | Requests to `/api` per IP and window (default `300`)                    |
-| `TRUST_PROXY_HOPS`          | Trusted reverse-proxy hop count; keep `0` unless deployment requires it |
-| `VITE_API_URL`              | Browser API base URL                                                    |
-
-Run both applications with `npm run dev`. The client defaults to port 5173 and the API to port 3000.
-
-To run them separately:
-
-```powershell
-npm run dev --workspace client
-npm run dev --workspace server
-```
-
-## Authentication API
-
-| Method | Path                 | Access       | Behavior                                          |
-| ------ | -------------------- | ------------ | ------------------------------------------------- |
-| `POST` | `/api/auth/register` | Public       | Creates a user account; client roles are rejected |
-| `POST` | `/api/auth/login`    | Public       | Returns a safe user and signed JWT                |
-| `GET`  | `/api/auth/me`       | Bearer token | Returns the current database-backed user profile  |
-
-Send protected requests with `Authorization: Bearer <token>`. Authentication verifies the signature, expiry, subject, and that the user still exists. Authorization middleware supports `user` and `admin`; event mutation routes enforce the admin role on the server.
-
-Passwords are limited to 8–72 UTF-8 bytes and hashed with bcrypt. Login failures use the same response for unknown emails and incorrect passwords. Password hashes are excluded from normal queries and API responses.
-
-## Admin provisioning
-
-There is no public admin-registration endpoint. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the command environment, then explicitly run:
-
-```bash
-npm run provision:admin -w server
-```
-
-The command creates one admin and refuses to overwrite an existing account.
-
-## Application structure
-
-The repository uses a small layer-based structure rather than duplicating each feature across several folders:
-
-- `client/src/pages` owns route-level UI and data loading.
-- `client/src/components` contains UI shared by multiple pages.
-- `client/src/auth` owns session state and route authorization.
-- `client/src/api` contains the shared HTTP client; `client/src/types` contains API-facing types.
-- `server/src/routes` maps HTTP endpoints, controllers coordinate requests, services contain authentication operations, models own persistence, and validation contains Zod schemas.
-- `client/src/test` and `server/test` contain test setup and integration coverage.
-
-Add new behavior to the narrowest existing layer. Create a shared component, service, or utility only when more than one caller benefits from it.
-
-## Frontend authentication
-
-The client provides `/register`, `/login`, a protected customer dashboard, booking history, and an admin workspace. It restores the current user through `/api/auth/me`, removes invalid tokens, and supports logout. Dashboard statistics, recommendations, and activity are derived from the existing event and booking APIs.
-
-The JWT is stored in `localStorage` for this assessment's simple bearer-token flow. This persists across reloads but is accessible to JavaScript and therefore does not protect the token from XSS. A production system should evaluate an `HttpOnly`, `Secure`, same-site cookie design together with CSRF protections.
-
-## Event management
-
-Events contain a unique normalized `eventCode`, name, description, venue, category, date, numeric price, total seats, and available seats. Categories are `concert`, `conference`, `sports`, `theatre`, and `other`.
-
-| Method   | Path                        | Access | Purpose                                  |
-| -------- | --------------------------- | ------ | ---------------------------------------- |
-| `GET`    | `/api/events`               | Public | Upcoming events with pagination          |
-| `GET`    | `/api/events/search`        | Public | Search and combined filtering            |
-| `GET`    | `/api/events/:id`           | Public | Active event details                     |
-| `POST`   | `/api/events`               | Admin  | Create an event                          |
-| `PUT`    | `/api/events/:id`           | Admin  | Update editable event details            |
-| `DELETE` | `/api/events/:id`           | Admin  | Archive an event                         |
-| `POST`   | `/api/events/:id/add-seats` | Admin  | Atomically add total and available seats |
-
-Listing and search default to page 1 and limit 10, allow limits up to 100, and sort by date then ID. Search accepts `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`, `page`, and `limit`. Text search is case-insensitive and escapes regex syntax. All filters use AND logic and exclude past or archived events.
-
-Deletion is a minimal soft archive using `deletedAt`. Archived records retain stable ObjectIds for future booking history but disappear from public listing, search, and details. Seat counts cannot be changed through general updates; the add-seats endpoint atomically increments both counts without resetting already unavailable seats.
-
-The frontend exposes `/events` and `/events/:id`. Admins see create, update, archive, and add-seat controls; backend authorization remains authoritative.
-
-## Booking
-
-Authenticated users can book available seats with `POST /api/events/:id/book`, view only their own history with `GET /api/bookings/me`, and cancel an eligible booking with `POST /api/bookings/:id/cancel`. Booking and cancellation use MongoDB transactions, conditional seat updates, and price snapshots. Cancellation restores seats exactly once and is rejected at or after the event start time.
-
-MongoDB Atlas must provide transaction support (a replica set or sharded cluster). The API exposes `/api/health` for process liveness and `/api/ready` for database readiness.
-
-## Deployment configuration
-
-The deployed setup uses these production settings:
-
-| Setting | Production value / purpose |
-| --- | --- |
-| Frontend hosting | Vercel, project root `client` |
-| Backend hosting | Render, Node.js web service, Singapore region |
-| Backend build command | `npm ci --include=dev && npm run build -w server && npm prune --omit=dev` |
-| Backend start command | `npm run start -w server` |
-| Frontend API variable | `VITE_API_URL=https://tixora-api-jc1b.onrender.com/api` |
-| Backend CORS origin | `https://tixora-event-ticket-booking.vercel.app` |
-| MongoDB database | `event_ticket_booking` |
-
-Configure the following private values in the hosting provider's environment-variable settings; never put their values in this README or commit them:
-
-- `MONGODB_URI`: MongoDB Atlas connection string for the application database.
-- `JWT_SECRET`: unique random signing secret of at least 32 characters.
-
-The Render service also uses `NODE_ENV=production`, `JWT_EXPIRES_IN=1h`, and `TRUST_PROXY_HOPS=1`. Set the service port using Render's configured `PORT` value. In MongoDB Atlas, allow the current outbound IP ranges shown by the Render service and give the application database user only the required `readWrite` access to `event_ticket_booking`.
-
-For a deployed smoke check, open the [API health endpoint](https://tixora-api-jc1b.onrender.com/api/health) and [database readiness endpoint](https://tixora-api-jc1b.onrender.com/api/ready). The readiness endpoint should return HTTP 200 only when Mongoose is connected. The Render free web-service plan may spin down after inactivity, so the first request after an idle period can take longer.
-
-## Production notes
-
-Build with `npm run build`, then start the API with `npm run start -w server` and serve `client/dist` with a production web server. Use a strong, unique JWT secret, HTTPS, an exact `CORS_ORIGIN`, and the correct `TRUST_PROXY_HOPS` value for the deployment topology. The built-in rate limiter uses process memory; multi-instance deployments need a shared rate-limit store.
-
-Liveness and readiness probes are intentionally outside the general API rate limiter so deployment health checks remain reliable. Authentication and business endpoints remain rate limited.
-
-Helmet applies a restrictive API response policy, including same-origin scripts, disabled objects and framing, the configured API origin, and the application's Unsplash image host. The frontend's production host must send an equivalent `Content-Security-Policy` header because API response headers cannot enforce policy on a separately hosted HTML document.
-
-Startup reports port collisions without a stack trace and disconnects MongoDB after connection, listen, or shutdown failures. SIGINT and SIGTERM stop accepting connections, allow active work up to a bounded timeout, and disconnect once even if shutdown is requested repeatedly.
-
-The client currently stores bearer tokens in `localStorage`. This is simple and persistent but exposes tokens to any successful XSS. A higher-assurance deployment should consider `HttpOnly`, `Secure`, same-site cookies with appropriate CSRF protection.
-
-## Verification
-
-```bash
-npm test
-npm run build
-npm run lint
-npm run typecheck
-npm run format:check
-npm audit --omit=dev
-```
-
-The frontend uses Vitest's threads pool with file-level parallelism disabled. Running the jsdom files sequentially prevents Windows resource contention without weakening assertions or extending test timeouts.
-
-Backend persistence tests use the real Atlas database, generate unique records, and delete only IDs created by the current test. They never drop the database or clear shared collections.
-
-Do not treat historical counts in this document as verification. Run the commands above in the target environment and review their actual output.
-
-Current final-acceptance verification: frontend 66/66 tests and backend 131/131 tests passed. The backend suite required unrestricted access to Atlas and ephemeral loopback ports. Strict TypeScript, ESLint, Prettier, client/server production builds, `npm audit`, and `git diff --check` also passed. See the [test report](docs/TEST_REPORT.md) and [final acceptance report](docs/FINAL_ACCEPTANCE_REPORT.md) for exact results, submission blockers, and limitations.
-
-## Screenshots
-
-The curated public [screenshot index](screenshots/README.md) covers authentication, event discovery, details, booking history, the customer dashboard, the admin interface, and responsive layouts. Additional historical captures remain local-only where they contain synthetic account identifiers, raw diagnostics, unverified design references, or third-party event photography.
-
-No new Phase 6.5 screenshots are claimed. The Phase 6.5 browser-control runtime failed before opening a browser, so the captures below remain historical evidence from earlier phases rather than verification of the latest experience changes.
-
-| View          | Evidence                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| Dashboard     | [Desktop](screenshots/dashboard-desktop-1440.png), [mobile](screenshots/dashboard-mobile-390.png) |
-| Event details | [Desktop](screenshots/event-details-desktop.png)                                                  |
-| My bookings   | [Desktop](screenshots/phase5-final-my-bookings.png)                                               |
-| Admin         | [Event management](screenshots/phase5-final-admin.png)                                            |
-
-## My AI Usage
-
-AI assistants were used throughout the assessment for planning, architecture review, TypeScript and React implementation assistance, backend API and transaction design, test design, debugging, security review, browser-QA orchestration, and documentation. Suggestions were reviewed against the repository, narrowed to the requested phase, and verified through focused tests, complete suites, strict type checking, linting, formatting, production builds, real MongoDB Atlas integration when connectivity was available, and historical Chrome QA during earlier phases. The current final browser pass remains blocked and is not represented as complete.
-
-Important decisions were not accepted solely because an AI suggested them. Database cleanup was limited to test-owned records, server authorization remained authoritative, security limitations were retained in the documentation, and test failures were reported rather than hidden. The Vitest threads-pool change, for example, was adopted only after the same unchanged test file improved from 81.04 seconds with timeouts to 5.34 seconds with all tests passing.
-
-The mandatory complete conversation-export requirement is **not yet satisfied**. The [prompts inventory](prompts/README.md) records that zero genuine exports are currently present. Official complete exports or public share links must be supplied by the user; reconstructed transcripts will not be created.
-
-## Known limitations
-
-- JWTs are stored in `localStorage` and are exposed to successful client-side script injection; there is no server-side token revocation list.
-- Rate limits use process memory and do not coordinate across API instances.
-- The API's CSP does not protect HTML served by a separate frontend host; that host must provide its own CSP header.
-- Booking transactions require transaction-capable MongoDB infrastructure and working Atlas connectivity. Backend integration tests also require permission to open local ephemeral ports used by Supertest.
-- Shutdown behavior is tested programmatically, but Windows signal delivery is not identical to a production container or orchestrator.
-- Event imagery uses category-based Unsplash assets because the event schema has no image field.
-- Current real-browser coverage remains outstanding because both supported Windows browser-control initialization paths failed with a missing kernel-assets path; responsive layout, visual contrast, console/network output, print preview, and end-to-end interaction workflows were not reverified in a browser during the final audit.
-- The repository began with zero commits. The seven current-date, AI-co-authored organizational commits created for submission do not demonstrate earlier RED/GREEN sequencing.
-
-## Future improvements
-
-Potential work, not implemented in this assessment, includes secure cookie-based sessions with CSRF protection, shared distributed rate limiting, deployment-managed frontend CSP, token rotation/revocation, and dedicated event image storage.
+- [Screenshot index](screenshots/README.md)
 
 ## License
 
-No license file is present. No ownership or reuse license is implied; the project owner must choose one before public distribution.
+No license file is currently present. Public repository visibility does not grant an explicit reuse license. The project owner should select and add a license before granting reuse permissions.
