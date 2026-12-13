@@ -1,0 +1,61 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+.cache/
+.vite/
+*.tsbuildinfo
+
+# Environment and local credentials
+.env*
+!.env.example
+
+# Logs and runtime output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Tests and browser tooling
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+
+# Local databases and application data
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Editors and operating systems
+.idea/
+.vscode/
+.github/modernize/.runtime/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local-only QA evidence and unlicensed design references
+screenshots/*.json
+screenshots/reference-*.png
+screenshots/dashboard-authenticated.png
+screenshots/phase4-login-mobile.png
+screenshots/cinematic-home-desktop.png
+screenshots/cinematic-home-mobile.png
+screenshots/cinematic-home-tablet.png
+screenshots/motion-registration-transition.png
+screenshots/motion-welcome-desktop.png
+screenshots/motion-welcome-mobile.png
+screenshots/motion-welcome-tablet.png
+screenshots/phase5-final-deck-desktop.png
+screenshots/phase5-final-deck-mobile.png
+screenshots/phase5-final-homepage-desktop.png
+screenshots/phase5-final-login.png
