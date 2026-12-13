@@ -1,5 +1,22 @@
 # Tixora — Event Ticket Booking System
 
+## Live deployment
+
+| Component | URL |
+| --- | --- |
+| **Live frontend** | [https://tixora-event-ticket-booking.vercel.app](https://tixora-event-ticket-booking.vercel.app) |
+| **Backend API base** | [https://tixora-api-jc1b.onrender.com/api](https://tixora-api-jc1b.onrender.com/api) |
+| **API health check** | [GET /api/health](https://tixora-api-jc1b.onrender.com/api/health) |
+| **Database readiness** | [GET /api/ready](https://tixora-api-jc1b.onrender.com/api/ready) |
+| **Source repository** | [GitHub — tixora-event-ticket-booking](https://github.com/developerkrish121/tixora-event-ticket-booking) |
+
+Deployment dashboards:
+
+- [Vercel frontend project](https://vercel.com/developerkrish121s-projects/tixora-event-ticket-booking)
+- [Render backend service](https://dashboard.render.com/web/srv-dcf79vbl550s7386tvd0)
+
+The frontend is deployed on Vercel and the Express API is deployed as a Render web service in Singapore. MongoDB Atlas provides the database. The API exposes separate liveness and database-readiness endpoints so the service and its database connection can be checked independently.
+
 Tixora is a full-stack event discovery and ticket booking assessment built as an npm-workspace monorepo. Customers can discover events, book and cancel eligible tickets, review booking history, and use a personalized dashboard. Administrators manage event details, availability, and archival through role-protected interfaces and APIs.
 
 ## Key features
@@ -49,7 +66,13 @@ Requirements: Node.js 22+, npm 10+, and access to the `event_ticket_booking` Mon
 npm install
 ```
 
-The repository URL is intentionally not shown because no Git remote is configured. After obtaining the repository, run these commands from its root in PowerShell.
+Clone the public repository and install its workspace dependencies from the repository root:
+
+```powershell
+git clone https://github.com/developerkrish121/tixora-event-ticket-booking.git
+cd tixora-event-ticket-booking
+npm install
+```
 
 Copy `.env.example` to `.env`. Never commit real credentials.
 
@@ -141,6 +164,29 @@ The frontend exposes `/events` and `/events/:id`. Admins see create, update, arc
 Authenticated users can book available seats with `POST /api/events/:id/book`, view only their own history with `GET /api/bookings/me`, and cancel an eligible booking with `POST /api/bookings/:id/cancel`. Booking and cancellation use MongoDB transactions, conditional seat updates, and price snapshots. Cancellation restores seats exactly once and is rejected at or after the event start time.
 
 MongoDB Atlas must provide transaction support (a replica set or sharded cluster). The API exposes `/api/health` for process liveness and `/api/ready` for database readiness.
+
+## Deployment configuration
+
+The deployed setup uses these production settings:
+
+| Setting | Production value / purpose |
+| --- | --- |
+| Frontend hosting | Vercel, project root `client` |
+| Backend hosting | Render, Node.js web service, Singapore region |
+| Backend build command | `npm ci --include=dev && npm run build -w server && npm prune --omit=dev` |
+| Backend start command | `npm run start -w server` |
+| Frontend API variable | `VITE_API_URL=https://tixora-api-jc1b.onrender.com/api` |
+| Backend CORS origin | `https://tixora-event-ticket-booking.vercel.app` |
+| MongoDB database | `event_ticket_booking` |
+
+Configure the following private values in the hosting provider's environment-variable settings; never put their values in this README or commit them:
+
+- `MONGODB_URI`: MongoDB Atlas connection string for the application database.
+- `JWT_SECRET`: unique random signing secret of at least 32 characters.
+
+The Render service also uses `NODE_ENV=production`, `JWT_EXPIRES_IN=1h`, and `TRUST_PROXY_HOPS=1`. Set the service port using Render's configured `PORT` value. In MongoDB Atlas, allow the current outbound IP ranges shown by the Render service and give the application database user only the required `readWrite` access to `event_ticket_booking`.
+
+For a deployed smoke check, open the [API health endpoint](https://tixora-api-jc1b.onrender.com/api/health) and [database readiness endpoint](https://tixora-api-jc1b.onrender.com/api/ready). The readiness endpoint should return HTTP 200 only when Mongoose is connected. The Render free web-service plan may spin down after inactivity, so the first request after an idle period can take longer.
 
 ## Production notes
 
